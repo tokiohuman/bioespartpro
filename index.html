@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioEspart Pro - Dashboard</title>
+    <link rel="icon" href="contenido/Logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Flatpickr Datepicker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__header">
+                <a href="#" class="sidebar__logo" onclick="document.querySelector('.sidebar__item[data-target=\'view-dashboard\']').click(); return false;">
+                    <img src="contenido/Logo.png" alt="BioEspart Pro Logo" class="logo-icon">
+                    <span class="sidebar__logo-text">BioEspart Pro</span>
+                </a>
+            </div>
+
+            <div class="sidebar__content">
+                <div class="sidebar__group">
+                    <a href="#" class="sidebar__item active" data-target="view-dashboard">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span class="sidebar__item-text">Dashboard</span>
+                    </a>
+                    <div class="sidebar__item-container">
+                        <a href="#" class="sidebar__item" data-target="view-personal-manage" data-toggle="submenu-personal">
+                            <i data-lucide="users"></i>
+                            <span class="sidebar__item-text" style="flex: 1;">Administrar personal</span>
+                            <i data-lucide="chevron-down" class="submenu-icon"></i>
+                        </a>
+                        <div class="sidebar__submenu" id="submenu-personal">
+                            <a href="#" class="sidebar__submenu-item" data-target="view-terminal-manage">Manejo de Terminal</a>
+                            <a href="#" class="sidebar__submenu-item" data-target="view-download-records">Descargar nuevos registros</a>
+                            <a href="#" class="sidebar__submenu-item" data-target="view-upload-usb">Cargar desde USB</a>
+                        </div>
+                    </div>
+                    <a href="#" class="sidebar__item" data-target="view-devices">
+                        <i data-lucide="monitor"></i>
+                        <span class="sidebar__item-text">Dispositivos</span>
+                    </a>
+                    <a href="#" class="sidebar__item" data-target="view-attendance-manage">
+                        <i data-lucide="calendar-check"></i>
+                        <span class="sidebar__item-text">Gestionar asistencia</span>
+                    </a>
+                    <a href="#" class="sidebar__item" data-target="view-manage-data">
+                        <i data-lucide="database"></i>
+                        <span class="sidebar__item-text">Gestionar datos</span>
+                    </a>
+                    <a href="#" class="sidebar__item" data-target="view-reports-stats">
+                        <i data-lucide="file-text"></i>
+                        <span class="sidebar__item-text">Reportes</span>
+                    </a>
+                    <a href="#" class="sidebar__item" data-target="view-alerts">
+                        <i data-lucide="bell"></i>
+                        <span class="sidebar__item-text">Alertas</span>
+                    </a>
+                    <a href="#" class="sidebar__item" data-target="view-open-windows">
+                        <i data-lucide="layers"></i>
+                        <span class="sidebar__item-text">Ventanas abiertas</span>
+                    </a>
+                    <a href="#" class="sidebar__item" data-target="view-support">
+                        <i data-lucide="help-circle"></i>
+                        <span class="sidebar__item-text">Soporte</span>
+                    </a>
+                    <a href="#" class="sidebar__item" data-target="view-settings">
+                        <i data-lucide="settings"></i>
+                        <span class="sidebar__item-text">Configuración</span>
+                    </a>
+                    <a href="login.html" class="sidebar__item text-danger">
+                        <i data-lucide="log-out"></i>
+                        <span class="sidebar__item-text">Cerrar sesión</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar__footer">
+                <button class="sidebar__toggle-btn" id="sidebarToggle" aria-label="Contraer menú">
+                    <i data-lucide="chevron-left" class="icon-collapse"></i>
+                    <span class="sidebar__item-text">Contraer menú</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="header__left">
+                    <h1 class="header__title">Dashboard</h1>
+                    <p class="header__subtitle">Resumen general del sistema de asistencia y control de acceso.</p>
+                </div>
+                <div class="header__right">
+                    <div class="date-range-picker" id="datePicker">
+                        <i data-lucide="calendar"></i>
+                        <span>01/06/2025 - 30/06/2025</span>
+                    </div>
+                    <div class="search-container">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="searchInput" placeholder="Buscar empleados, dispositivos, registros..." class="search-input" aria-label="Buscar">
+                    </div>
+
+                    <button class="btn-primary" id="btnAddEmployee" style="display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
+                        Agregar empleado
+                    </button>
+                    <div class="notification-dropdown-container" style="position: relative;">
+                        <button class="notification-btn" id="headerNotificationBtn" aria-label="Notificaciones">
+                            <i data-lucide="bell"></i>
+                            <span class="notification-badge">3</span>
+                        </button>
+                        
+                        <!-- Dropdown Menu para Notificaciones -->
+                        <div class="notification-dropdown" id="notificationDropdown" style="display: none; position: absolute; right: 0; top: 120%; width: 320px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); z-index: 100; overflow: hidden; opacity: 0; transform: translateY(-10px); transition: opacity 0.2s, transform 0.2s;">
+                            <div style="padding: 16px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                                <h4 style="margin: 0; font-size: 15px; font-weight: 600; color: var(--text-primary);">Notificaciones</h4>
+                                <span style="font-size: 12px; color: var(--color-primary); font-weight: 500; cursor: pointer;">Marcar leídas</span>
+                            </div>
+                            <div style="max-height: 300px; overflow-y: auto;">
+                                <!-- Item 1 -->
+                                <div style="padding: 16px; border-bottom: 1px solid var(--border-color); display: flex; gap: 12px; cursor: pointer;" class="hover-bg" onmouseover="this.style.backgroundColor='var(--bg-body)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); color: var(--color-red); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <i data-lucide="alert-circle" style="width: 16px; height: 16px;"></i>
+                                    </div>
+                                    <div>
+                                        <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 600; color: var(--text-primary);">Dispositivo Desconectado</p>
+                                        <p style="margin: 0 0 4px 0; font-size: 12px; color: var(--text-secondary);">ZKTeco K40 - Recepción perdió conexión.</p>
+                                        <span style="font-size: 11px; color: var(--text-tertiary);">Hace 10 min</span>
+                                    </div>
+                                </div>
+                                <!-- Item 2 -->
+                                <div style="padding: 16px; border-bottom: 1px solid var(--border-color); display: flex; gap: 12px; cursor: pointer;" class="hover-bg" onmouseover="this.style.backgroundColor='var(--bg-body)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(245, 158, 11, 0.1); color: var(--color-amber); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <i data-lucide="fingerprint" style="width: 16px; height: 16px;"></i>
+                                    </div>
+                                    <div>
+                                        <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 600; color: var(--text-primary);">Intentos Fallidos</p>
+                                        <p style="margin: 0 0 4px 0; font-size: 12px; color: var(--text-secondary);">Múltiples errores de lectura en K40.</p>
+                                        <span style="font-size: 11px; color: var(--text-tertiary);">Hace 1 hora</span>
+                                    </div>
+                                </div>
+                                <!-- Item 3 -->
+                                <div style="padding: 16px; display: flex; gap: 12px; cursor: pointer;" class="hover-bg" onmouseover="this.style.backgroundColor='var(--bg-body)'" onmouseout="this.style.backgroundColor='transparent'">
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); color: var(--color-green); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
+                                    </div>
+                                    <div>
+                                        <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 600; color: var(--text-primary);">Respaldo Completado</p>
+                                        <p style="margin: 0 0 4px 0; font-size: 12px; color: var(--text-secondary);">Base de datos respaldada con éxito.</p>
+                                        <span style="font-size: 11px; color: var(--text-tertiary);">Ayer, 23:00</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="padding: 12px; border-top: 1px solid var(--border-color); text-align: center; background: var(--bg-body);">
+                                <a href="#" id="viewAllAlertsBtn" style="font-size: 13px; color: var(--color-primary); text-decoration: none; font-weight: 500;">Ver todas las alertas</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-dropdown-container">
+                        <button class="user-profile-btn" id="userProfileBtn" aria-haspopup="true" aria-expanded="false">
+                            <div class="user-avatar">
+                                <span class="user-initial">A</span>
+                            </div>
+                            <div class="user-info-header">
+                                <span class="user-name">Administrador</span>
+                                <span class="user-role">Super Administrador</span>
+                            </div>
+                            <i data-lucide="chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="#" class="dropdown-item">Mi perfil</a>
+                            <a href="#" class="dropdown-item" id="openDropdownSettings">Configuración</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="login.html" class="dropdown-item text-danger">Cerrar sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Grid -->
+            <div id="view-dashboard" class="app-view active">
+            <div class="dashboard-grid">
+                <!-- KPI Cards -->
+                <div class="kpi-cards">
+                    <div class="stat-card">
+                        <div class="stat-card__icon bg-blue-light">
+                            <i data-lucide="users" style="color: #2563EB;"></i>
+                        </div>
+                        <div class="stat-card__content">
+                            <h3 class="stat-card__title">Empleados</h3>
+                            <div class="stat-card__value" data-value="254">0</div>
+                            <div class="stat-card__trend positive">
+                                <i data-lucide="trending-up"></i>
+                                <span>+2.4% vs. mes anterior</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__icon bg-teal-light">
+                            <i data-lucide="cpu" style="color: #0AA6A6;"></i>
+                        </div>
+                        <div class="stat-card__content">
+                            <h3 class="stat-card__title">Dispositivos en línea</h3>
+                            <div class="stat-card__value">12 / 15</div>
+                            <div class="stat-card__trend positive">
+                                <i data-lucide="trending-up"></i>
+                                <span>+4 vs. ayer</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__icon bg-purple-light">
+                            <i data-lucide="alert-circle" style="color: #7C3AED;"></i>
+                        </div>
+                        <div class="stat-card__content">
+                            <h3 class="stat-card__title">Registros de hoy</h3>
+                            <div class="stat-card__value" data-value="1248">0</div>
+                            <div class="stat-card__trend positive">
+                                <i data-lucide="trending-up"></i>
+                                <span>+15.0% vs. ayer</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__icon bg-green-light">
+                            <i data-lucide="check-circle" style="color: #10B981;"></i>
+                        </div>
+                        <div class="stat-card__content">
+                            <h3 class="stat-card__title">Asistencias hoy</h3>
+                            <div class="stat-card__value" data-value="235">0</div>
+                            <div class="stat-card__trend positive">
+                                <i data-lucide="trending-up"></i>
+                                <span>+5.1% vs. ayer</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__icon bg-orange-light">
+                            <i data-lucide="clock" style="color: #F59E0B;"></i>
+                        </div>
+                        <div class="stat-card__content">
+                            <h3 class="stat-card__title">Tardanzas hoy</h3>
+                            <div class="stat-card__value" data-value="18">0</div>
+                            <div class="stat-card__trend negative">
+                                <i data-lucide="trending-down"></i>
+                                <span>-3.1% vs. ayer</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__icon bg-purple-light-2">
+                            <i data-lucide="calendar" style="color: #7C3AED;"></i>
+                        </div>
+                        <div class="stat-card__content">
+                            <h3 class="stat-card__title">Permisos hoy</h3>
+                            <div class="stat-card__value" data-value="7">0</div>
+                            <div class="stat-card__trend positive">
+                                <i data-lucide="trending-up"></i>
+                                <span>+2.2% vs. ayer</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Chart and Donut -->
+                <div class="charts-row">
+                    <div class="dashboard-card chart-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Tendencia semanal de registros</h2>
+                            <div class="chart-legend">
+                                <div class="legend-item">
+                                    <span class="legend-color" style="background-color: #1956e3"></span>
+                                    <span>Semana actual</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="line-chart-container" id="lineChartContainer">
+                                <!-- SVG Chart injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card donut-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Estado de dispositivos</h2>
+                        </div>
+                        <div class="card-body donut-body">
+                            <div class="donut-chart-container">
+                                <!-- SVG Donut injected via JS -->
+                            </div>
+                            <div class="donut-legend">
+                                <div class="legend-item">
+                                    <span class="legend-color bg-green"></span>
+                                    <div class="legend-info">
+                                        <span class="legend-label">En línea</span>
+                                        <span class="legend-value">12 (80%)</span>
+                                    </div>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color bg-orange"></span>
+                                    <div class="legend-info">
+                                        <span class="legend-label">Desconectados</span>
+                                        <span class="legend-value">2 (13%)</span>
+                                    </div>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color bg-gray"></span>
+                                    <div class="legend-info">
+                                        <span class="legend-label">Mantenimiento</span>
+                                        <span class="legend-value">1 (7%)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <a href="#" class="btn-link mt-auto">Ver dispositivos</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Three columns row -->
+                <div class="three-cols-row">
+                    <!-- Departments -->
+                    <div class="dashboard-card departments-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Departamentos</h2>
+                            <a href="#" class="btn-link">Ver todos</a>
+                        </div>
+                        <div class="card-body list-body p-0">
+                            <ul class="department-list" id="departmentList">
+                                <!-- Populated by JS -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Common Devices -->
+                    <div class="dashboard-card common-devices-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Dispositivos comunes</h2>
+                            <a href="#" class="btn-link">Ver todos</a>
+                        </div>
+                        <div class="card-body list-body p-0">
+                            <ul class="device-list" id="deviceList">
+                                <!-- Populated by JS -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="dashboard-card quick-actions-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Accesos rápidos</h2>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="quick-actions-grid" id="quickActionsGrid">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom row: Table and User Info -->
+                <div class="bottom-row">
+                    <div class="dashboard-card table-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Registros recientes</h2>
+                        </div>
+                        <div class="card-body p-0 table-responsive">
+                            <table class="records-table">
+                                <thead>
+                                    <tr>
+                                        <th>Usuario</th>
+                                        <th>Dispositivo</th>
+                                        <th>Tipo</th>
+                                        <th>Fecha y hora</th>
+                                        <th>Método</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recordsTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                            <div class="table-empty-state" id="tableEmptyState" style="display: none;">
+                                <p>No se encontraron registros que coincidan con la búsqueda.</p>
+                            </div>
+                        </div>
+                        <div class="card-footer table-footer">
+                            <div class="pagination-info" id="paginationInfo">Mostrando 1 a 5 de 25 registros</div>
+                            <div class="pagination-controls">
+                                <button class="btn-page" aria-label="Página anterior" disabled>
+                                    <i data-lucide="chevron-left"></i>
+                                </button>
+                                <button class="btn-page active">1</button>
+                                <button class="btn-page">2</button>
+                                <button class="btn-page">3</button>
+                                <span class="pagination-ellipsis">...</span>
+                                <button class="btn-page">5</button>
+                                <button class="btn-page" aria-label="Siguiente página">
+                                    <i data-lucide="chevron-right"></i>
+                                </button>
+                            </div>
+                            <button class="btn-outline">Ver todos</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- End Dashboard Grid -->
+
+            </div> <!-- End Dashboard Grid -->
+
+        <!-- Modals and Toasts -->
+        <div class="modal-overlay" id="reusableModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal">
+                <div class="modal__header">
+                    <h3 class="modal__title" id="modalTitle">Título del modal</h3>
+                    <button class="modal__close-btn" id="modalCloseBtn" aria-label="Cerrar modal">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="modal__body" id="modalBody">
+                    <!-- Content injected via JS -->
+                </div>
+                <div class="modal__footer">
+                    <button class="btn-outline" id="modalCancelBtn">Cerrar</button>
+                    <button class="btn-primary" id="modalActionBtn">Aceptar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Placeholder Views -->
+        <div id="view-personal-manage" class="app-view">
+            <div class="dashboard-grid">
+                <div class="dashboard-card table-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Directorio de Empleados</h2>
+                        <div style="display: flex; gap: 12px;">
+                            <div class="search-container">
+                                <i data-lucide="search" class="search-icon"></i>
+                                <input type="text" id="employeeSearchInput" placeholder="Buscar empleado..." class="search-input" aria-label="Buscar empleado">
+                            </div>
+                            <button id="btnExportCSV" class="btn-outline" style="display: flex; align-items: center; gap: 8px;">
+                                <i data-lucide="download" style="width: 16px; height: 16px;"></i> Exportar CSV
+                            </button>
+                            <button class="btn-primary" onclick="document.getElementById('btnAddEmployee').click()" style="display: flex; align-items: center; gap: 8px;">
+                                <i data-lucide="plus" style="width: 16px; height: 16px;"></i> Nuevo
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body p-0 table-responsive">
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>Empleado</th>
+                                    <th>Departamento</th>
+                                    <th>Estado</th>
+                                    <th>Último acceso</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeesTableBody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="view-personal-areas" class="app-view">
+            <div class="dashboard-grid">
+                <div class="dashboard-card" style="padding: 40px; text-align: center;">
+                    <h2 class="card-title" style="font-size: 24px; margin-bottom: 16px;">Áreas y departamentos</h2>
+                    <svg class="svg-spinner" viewBox="25 25 50 50">
+                        <circle cx="50" cy="50" r="20"></circle>
+                    </svg>
+                    <p style="color: var(--text-secondary);">Cargando módulo...</p>
+                </div>
+            </div>
+        </div>
+        <!-- 1. Dispositivos -->
+        <div id="view-devices" class="app-view">
+            <div class="header-actions" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-size: 24px; font-weight: 600;">Dispositivos Conectados</h2>
+                <button class="btn-primary" style="display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="plus" style="width: 16px; height: 16px;"></i> Agregar Equipo
+                </button>
+            </div>
+            <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                <div class="dashboard-card" style="padding: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; color: var(--success);">
+                                <i data-lucide="fingerprint"></i>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 16px; font-weight: 600;">ZKTeco K40 - Entrada</h3>
+                                <p style="font-size: 12px; color: var(--text-secondary);">IP: 192.168.1.100</p>
+                            </div>
+                        </div>
+                        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--success); background: rgba(16, 185, 129, 0.1); padding: 4px 10px; border-radius: 12px; font-weight: 500;">
+                            <span style="width: 6px; height: 6px; background: var(--success); border-radius: 50%;"></span> En línea
+                        </span>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button class="btn-outline" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px;">
+                            <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i> Sincronizar
+                        </button>
+                        <button class="btn-outline" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px;">
+                            <i data-lucide="settings" style="width: 14px; height: 14px;"></i> Configurar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dashboard-card" style="padding: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(244, 63, 94, 0.1); display: flex; align-items: center; justify-content: center; color: var(--danger);">
+                                <i data-lucide="scan-face"></i>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 16px; font-weight: 600;">MB360 - Recepción</h3>
+                                <p style="font-size: 12px; color: var(--text-secondary);">IP: 192.168.1.101</p>
+                            </div>
+                        </div>
+                        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--danger); background: rgba(244, 63, 94, 0.1); padding: 4px 10px; border-radius: 12px; font-weight: 500;">
+                            <span style="width: 6px; height: 6px; background: var(--danger); border-radius: 50%;"></span> Desconectado
+                        </span>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button class="btn-outline" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px;">
+                            <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i> Reconectar
+                        </button>
+                        <button class="btn-outline" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px;">
+                            <i data-lucide="terminal" style="width: 14px; height: 14px;"></i> Ver Logs
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Gestionar Asistencia -->
+        <div id="view-attendance-manage" class="app-view">
+            <div class="header-actions" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                <h2 style="font-size: 24px; font-weight: 600;">Gestión de Asistencia</h2>
+                <div style="display: flex; gap: 12px;">
+                    <div class="search-bar" style="max-width: 200px;">
+                        <i data-lucide="calendar"></i>
+                        <input type="text" id="attendanceDate" placeholder="Hoy" style="border: none; background: transparent; outline: none; width: 100%; color: var(--text-primary);">
+                    </div>
+                    <button class="btn-primary" style="display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="download" style="width: 16px; height: 16px;"></i> Exportar Día
+                    </button>
+                </div>
+            </div>
+            
+            <div class="dashboard-card" style="padding: 0; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-color); background: rgba(0,0,0,0.02);">
+                            <th style="padding: 16px 24px; font-weight: 500; color: var(--text-secondary);">Empleado</th>
+                            <th style="padding: 16px 24px; font-weight: 500; color: var(--text-secondary);">Entrada</th>
+                            <th style="padding: 16px 24px; font-weight: 500; color: var(--text-secondary);">Salida</th>
+                            <th style="padding: 16px 24px; font-weight: 500; color: var(--text-secondary);">Estado</th>
+                            <th style="padding: 16px 24px; font-weight: 500; color: var(--text-secondary);">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 16px 24px;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                        MG
+                                    </div>
+                                    <span style="font-weight: 500;">María Gómez</span>
+                                </div>
+                            </td>
+                            <td style="padding: 16px 24px;">08:00 AM</td>
+                            <td style="padding: 16px 24px;">17:00 PM</td>
+                            <td style="padding: 16px 24px;"><span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success); padding: 4px 8px; border-radius: 12px; font-size: 12px;">A Tiempo</span></td>
+                            <td style="padding: 16px 24px;">
+                                <button class="btn-icon" aria-label="Editar" style="color: var(--text-secondary);"><i data-lucide="edit-2" style="width: 16px; height: 16px;"></i></button>
+                            </td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 16px 24px;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--danger-light, rgba(244, 63, 94, 0.1)); color: var(--danger); display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                        CR
+                                    </div>
+                                    <span style="font-weight: 500;">Carlos Ruiz</span>
+                                </div>
+                            </td>
+                            <td style="padding: 16px 24px; color: var(--danger); font-weight: 500;">08:45 AM</td>
+                            <td style="padding: 16px 24px;">-</td>
+                            <td style="padding: 16px 24px;"><span class="badge" style="background: rgba(244, 63, 94, 0.1); color: var(--danger); padding: 4px 8px; border-radius: 12px; font-size: 12px;">Tarde</span></td>
+                            <td style="padding: 16px 24px;">
+                                <button class="btn-icon" aria-label="Justificar" style="color: var(--text-secondary);"><i data-lucide="check-circle" style="width: 16px; height: 16px;"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. Gestionar Datos -->
+        <div id="view-manage-data" class="app-view">
+            <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 24px;">Gestión de Datos y Base de Datos</h2>
+            <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                
+                <div class="dashboard-card" style="padding: 24px; border-top: 4px solid var(--primary);">
+                    <div style="width: 48px; height: 48px; background: rgba(99, 102, 241, 0.1); color: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i data-lucide="database-backup"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Respaldar Sistema</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; line-height: 1.5;">Crea una copia de seguridad completa de la base de datos de usuarios, huellas y registros.</p>
+                    <button class="btn-primary" style="width: 100%; justify-content: center;">Iniciar Respaldo</button>
+                </div>
+                
+                <div class="dashboard-card" style="padding: 24px; border-top: 4px solid var(--success);">
+                    <div style="width: 48px; height: 48px; background: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i data-lucide="file-down"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Importar/Exportar</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; line-height: 1.5;">Migra plantillas de usuarios desde otros terminales usando archivos USB o red.</p>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-outline" style="flex: 1; justify-content: center;">Importar</button>
+                        <button class="btn-outline" style="flex: 1; justify-content: center;">Exportar</button>
+                    </div>
+                </div>
+
+                <div class="dashboard-card" style="padding: 24px; border-top: 4px solid var(--danger);">
+                    <div style="width: 48px; height: 48px; background: rgba(244, 63, 94, 0.1); color: var(--danger); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i data-lucide="trash-2"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Limpiar Registros</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; line-height: 1.5;">Elimina registros de asistencia antiguos para liberar espacio en el disco duro.</p>
+                    <button class="btn-outline" style="width: 100%; justify-content: center; color: var(--danger); border-color: var(--danger);">Purgar datos antiguos</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 4. Reportes -->
+        <div id="view-reports-stats" class="app-view">
+            <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 24px;">Reportes y Estadísticas</h2>
+            
+            <div class="dashboard-card" style="padding: 24px; margin-bottom: 24px;">
+                <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Generador de Reportes</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Tipo de Reporte</label>
+                        <select class="form-input" style="width: 100%; appearance: auto;">
+                            <option>Resumen Mensual</option>
+                            <option>Reporte de Tardanzas</option>
+                            <option>Horas Extras</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Rango de Fechas</label>
+                        <input type="text" id="reportsDateRange" class="form-input" style="width: 100%;" placeholder="Seleccionar fechas...">
+                    </div>
+                    <div style="display: flex; align-items: flex-end;">
+                        <button class="btn-primary" style="width: 100%; justify-content: center; gap: 8px;">
+                            <i data-lucide="file-text" style="width: 16px; height: 16px;"></i> Generar PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3 class="card-title">Tendencia de Asistencia (Mensual)</h3>
+                    <div class="chart-container">
+                        <!-- Reusamos el canvas del dashboard principal de forma ilustrativa -->
+                        <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border-color); border-radius: 8px;">
+                            <p style="color: var(--text-secondary);">[Gráfico de Barras Aquí]</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Alertas -->
+        <div id="view-alerts" class="app-view">
+            <div class="header-actions" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-size: 24px; font-weight: 600;">Alertas del Sistema</h2>
+                <button class="btn-outline" style="font-size: 13px; padding: 6px 12px;">Marcar todas como leídas</button>
+            </div>
+            
+            <div class="dashboard-card" style="padding: 0;">
+                <div style="padding: 16px 24px; border-bottom: 1px solid var(--border-color); display: flex; align-items: flex-start; gap: 16px; background: rgba(99, 102, 241, 0.02);">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(244, 63, 94, 0.1); color: var(--danger); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i data-lucide="alert-triangle"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <h4 style="font-weight: 600; margin-bottom: 4px; font-size: 15px;">Dispositivo Desconectado</h4>
+                        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 8px;">El equipo "MB360 - Recepción" perdió conexión con el servidor hace 10 minutos.</p>
+                        <span style="font-size: 12px; color: var(--text-muted);">Hace 10 min</span>
+                    </div>
+                    <div style="width: 10px; height: 10px; border-radius: 50%; background: var(--primary);"></div>
+                </div>
+
+                <div style="padding: 16px 24px; border-bottom: 1px solid var(--border-color); display: flex; align-items: flex-start; gap: 16px;">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(245, 158, 11, 0.1); color: #F59E0B; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i data-lucide="fingerprint"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <h4 style="font-weight: 600; margin-bottom: 4px; font-size: 15px;">Huella no reconocida</h4>
+                        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 8px;">Se detectaron 3 intentos fallidos de marcación en el equipo ZKTeco K40.</p>
+                        <span style="font-size: 12px; color: var(--text-muted);">Ayer a las 18:05</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Ventanas Abiertas -->
+        <div id="view-open-windows" class="app-view">
+            <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 24px;">Ventanas Abiertas</h2>
+            <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));">
+                
+                <div class="dashboard-card" style="padding: 20px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='none'; this.style.boxShadow='var(--card-shadow)'">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(99, 102, 241, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center;">
+                            <i data-lucide="users"></i>
+                        </div>
+                        <button class="btn-icon" style="color: var(--text-muted);"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+                    </div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">Administrar Personal</h3>
+                    <p style="font-size: 13px; color: var(--text-secondary);">Directorio de empleados</p>
+                </div>
+
+                <div class="dashboard-card" style="padding: 20px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='none'; this.style.boxShadow='var(--card-shadow)'">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <div style="width: 40px; height: 40px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); color: var(--success); display: flex; align-items: center; justify-content: center;">
+                            <i data-lucide="file-text"></i>
+                        </div>
+                        <button class="btn-icon" style="color: var(--text-muted);"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+                    </div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">Reportes Generados</h3>
+                    <p style="font-size: 13px; color: var(--text-secondary);">Viendo reporte de mayo</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 7. Soporte -->
+        <div id="view-support" class="app-view">
+            <div class="dashboard-grid" style="grid-template-columns: 2fr 1fr;">
+                <div class="dashboard-card" style="padding: 32px;">
+                    <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 8px;">Soporte Técnico</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 32px;">¿Tienes algún problema con el sistema? Envíanos un mensaje y te ayudaremos a la brevedad.</p>
+                    
+                    <form>
+                        <div style="margin-bottom: 16px;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; color: var(--text-secondary);">Asunto</label>
+                            <input type="text" class="form-input" style="width: 100%;" placeholder="Ej. Equipo MB360 no conecta">
+                        </div>
+                        <div style="margin-bottom: 24px;">
+                            <label style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; color: var(--text-secondary);">Descripción del problema</label>
+                            <textarea class="form-input" style="width: 100%; height: 120px; resize: vertical;" placeholder="Describe detalladamente lo que ocurre..."></textarea>
+                        </div>
+                        <button type="button" class="btn-primary" style="display: flex; align-items: center; gap: 8px;">
+                            <i data-lucide="send" style="width: 16px; height: 16px;"></i> Enviar Ticket
+                        </button>
+                    </form>
+                </div>
+
+                <div class="dashboard-card" style="padding: 32px; background: var(--bg-card); border: 1px solid var(--border-color);">
+                    <div style="text-align: center; margin-bottom: 24px;">
+                        <div style="width: 64px; height: 64px; border-radius: 16px; background: var(--primary); color: white; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                            <i data-lucide="info" style="width: 32px; height: 32px;"></i>
+                        </div>
+                        <h3 style="font-size: 18px; font-weight: 600;">BioEspart v2.1.0</h3>
+                        <p style="font-size: 13px; color: var(--success); margin-top: 4px;">Licencia Activa</p>
+                    </div>
+                    <hr style="border: 0; height: 1px; background: var(--border-color); margin: 24px 0;">
+                    <div style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+                        <p><strong>Desarrollador:</strong> Tranquilo Tech</p>
+                        <p><strong>Última act.:</strong> 15 Julio 2026</p>
+                        <p><strong>Plan:</strong> Enterprise (Ilimitado)</p>
+                    </div>
+                    <button class="btn-outline" style="width: 100%; margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i data-lucide="download-cloud" style="width: 16px; height: 16px;"></i> Bajar Logs
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subvistas Administrar Personal -->
+        <!-- A. Manejo de Terminal -->
+        <div id="view-terminal-manage" class="app-view">
+            <h2 class="view-title">Manejo de Terminal</h2>
+            <div class="dashboard-card" style="padding: 24px; max-width: 800px;">
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary);">Seleccionar Dispositivo Biométrico</label>
+                    <select class="form-control" id="terminalSelect" style="max-width: 400px;">
+                        <option value="1">Recepción - ZKTeco K40</option>
+                        <option value="2">Almacén - ZKTeco LX50</option>
+                    </select>
+                </div>
+                
+                <h3 style="font-size: 16px; margin-bottom: 16px;">Acciones Rápidas</h3>
+                <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                    <button class="btn btn-outline" onclick="simulateTerminalCommand('Sincronizando Fecha y Hora...')">
+                        <i data-lucide="clock"></i> Sincronizar Hora
+                    </button>
+                    <button class="btn btn-outline" onclick="simulateTerminalCommand('Borrando privilegios de administrador...')">
+                        <i data-lucide="unlock"></i> Borrar Privilegios Admin
+                    </button>
+                    <button class="btn btn-outline" onclick="simulateTerminalCommand('Reiniciando dispositivo...')">
+                        <i data-lucide="power"></i> Reiniciar Terminal
+                    </button>
+                    <button class="btn btn-outline" style="color: var(--color-red); border-color: rgba(239, 68, 68, 0.3);" onclick="simulateTerminalCommand('Borrando todos los registros (Warning)...')">
+                        <i data-lucide="trash-2"></i> Borrar Registros
+                    </button>
+                </div>
+                
+                <h3 style="font-size: 16px; margin-bottom: 12px;">Consola de Estado</h3>
+                <div id="terminalConsole" style="background: rgba(0,0,0,0.8); color: #00ff00; padding: 16px; border-radius: 8px; font-family: monospace; min-height: 120px; font-size: 13px;">
+                    > Seleccione una acción para el dispositivo...
+                </div>
+            </div>
+        </div>
+
+        <!-- B. Descargar nuevos registros -->
+        <div id="view-download-records" class="app-view">
+            <h2 class="view-title">Descargar Nuevos Registros</h2>
+            <div class="dashboard-card" style="padding: 32px; max-width: 600px; text-align: center;">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(var(--brand-primary-rgb, 59, 130, 246), 0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px auto; color: var(--brand-primary);">
+                    <i data-lucide="download-cloud" style="width: 40px; height: 40px;"></i>
+                </div>
+                <h3 style="font-size: 20px; margin-bottom: 8px;">Sincronización por Red</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 24px;">Descarga las checadas más recientes de todos los terminales conectados a la red local (TCP/IP).</p>
+                
+                <p style="font-size: 13px; color: var(--text-tertiary); margin-bottom: 24px;">Última descarga: Hoy, 08:30 AM</p>
+                
+                <button class="btn btn-primary" id="btnDownloadRecords" style="padding: 12px 32px; font-size: 16px;">
+                    Iniciar Descarga
+                </button>
+                
+                <div id="downloadProgressContainer" style="display: none; margin-top: 32px; text-align: left;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+                        <span id="downloadStatusText">Conectando con ZKTeco K40...</span>
+                        <span id="downloadPercentage">0%</span>
+                    </div>
+                    <div style="height: 8px; background: var(--border-color); border-radius: 4px; overflow: hidden;">
+                        <div id="downloadProgressBar" style="height: 100%; width: 0%; background: var(--brand-primary); transition: width 0.3s ease;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- C. Cargar desde USB -->
+        <div id="view-upload-usb" class="app-view">
+            <h2 class="view-title">Cargar Registros desde USB</h2>
+            <div class="dashboard-card" style="padding: 32px; max-width: 600px;">
+                <p style="color: var(--text-secondary); margin-bottom: 24px; text-align: center;">Sube el archivo <strong>.dat</strong> o <strong>.txt</strong> exportado desde tu reloj biométrico mediante una memoria USB.</p>
+                
+                <div id="usbDropZone" style="border: 2px dashed var(--border-color); border-radius: 12px; padding: 48px 24px; text-align: center; cursor: pointer; transition: all 0.2s; background: rgba(0,0,0,0.02);">
+                    <i data-lucide="upload" style="width: 48px; height: 48px; color: var(--text-secondary); margin-bottom: 16px;"></i>
+                    <h4 style="font-size: 16px; margin-bottom: 8px; color: var(--text-primary);">Arrastra y suelta tu archivo aquí</h4>
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">o haz clic para buscar en tu PC</p>
+                    <input type="file" id="usbFileInput" accept=".dat,.txt" style="display: none;">
+                    <button class="btn btn-outline" onclick="document.getElementById('usbFileInput').click()">Examinar Archivos</button>
+                </div>
+                
+                <div id="usbFilePreview" style="display: none; margin-top: 24px; padding: 16px; border: 1px solid var(--border-color); border-radius: 8px; display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i data-lucide="file-text" style="color: var(--color-primary);"></i>
+                        <div>
+                            <p id="usbFileName" style="font-size: 14px; font-weight: 500; margin-bottom: 2px;">1_attlog.dat</p>
+                            <p id="usbFileSize" style="font-size: 12px; color: var(--text-secondary);">45 KB</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="simulateUsbUpload()">Procesar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. Configuración -->
+        <div id="view-settings" class="app-view">
+            <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 24px;">Configuración General</h2>
+            <div class="dashboard-grid" style="grid-template-columns: 250px 1fr; align-items: start;">
+                
+                <!-- Menú lateral de configuración -->
+                <div class="dashboard-card" style="padding: 16px;">
+                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;">
+                        <li><a href="#" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; background: rgba(99, 102, 241, 0.1); color: var(--primary); font-weight: 500; text-decoration: none;"><i data-lucide="palette" style="width: 18px;"></i> Apariencia</a></li>
+                        <li><a href="#" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; color: var(--text-secondary); text-decoration: none; transition: background 0.2s;" onmouseover="this.style.background='var(--bg-body)'" onmouseout="this.style.background='transparent'"><i data-lucide="building" style="width: 18px;"></i> Empresa</a></li>
+                        <li><a href="#" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; color: var(--text-secondary); text-decoration: none; transition: background 0.2s;" onmouseover="this.style.background='var(--bg-body)'" onmouseout="this.style.background='transparent'"><i data-lucide="shield" style="width: 18px;"></i> Seguridad</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contenido de configuración (Apariencia) -->
+                <div class="dashboard-card" style="padding: 32px;">
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 24px;">Personalización de Apariencia</h3>
+                    
+                    <div style="margin-bottom: 32px;">
+                        <label style="display: block; font-weight: 500; margin-bottom: 12px;">Tema de Color de Interfaz</label>
+                        <div class="theme-buttons" style="display: flex; flex-wrap: wrap; gap: 12px;">
+                            <button class="theme-btn active" data-theme="default" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; background: #6366F1; cursor: pointer; transition: transform 0.2s;" aria-label="Default"></button>
+                            <button class="theme-btn" data-theme="amber" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; background: #FF7A00; cursor: pointer; transition: transform 0.2s;" aria-label="Amber"></button>
+                            <button class="theme-btn" data-theme="vintage" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; background: #B59B79; cursor: pointer; transition: transform 0.2s;" aria-label="Vintage"></button>
+                            <button class="theme-btn" data-theme="nature" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; background: #9FB768; cursor: pointer; transition: transform 0.2s;" aria-label="Nature"></button>
+                            <button class="theme-btn" data-theme="elegant" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; background: #84A2D6; cursor: pointer; transition: transform 0.2s;" aria-label="Elegant"></button>
+                            <button class="theme-btn" data-theme="coco" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; background: #59802C; cursor: pointer; transition: transform 0.2s;" aria-label="Coco"></button>
+                            <button class="theme-btn" data-theme="crimson" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; background: #710014; cursor: pointer; transition: transform 0.2s;" aria-label="Crimson"></button>
+                            <button class="theme-btn" data-theme="bioespart" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; background: #818CF8; cursor: pointer; transition: transform 0.2s;" aria-label="BioEspart Pro"></button>
+                        </div>
+                    </div>
+                    
+
+                </div>
+            </div>
+        </div>
+        </main>
+    </div>
+
+    <!-- Fixed User Info Card (Outside all scrollable containers) -->
+    <div class="dashboard-card user-profile-card fixed-panel minimized" id="fixedUserProfile">
+        <button class="btn-icon minimize-btn" id="minimizeProfileBtn" aria-label="Minimizar">
+            <i data-lucide="minus"></i>
+        </button>
+        <div class="card-body user-profile-body" id="profileBodyClick">
+            <div class="user-profile-avatar">
+                <span class="user-initial lg">sa</span>
+            </div>
+            <div class="user-profile-details">
+                <h3 class="user-profile-name">sa</h3>
+                <p class="user-profile-role">Administrador</p>
+                <p class="user-profile-security">
+                    <i data-lucide="lock"></i>
+                    Cuenta sin password
+                </p>
+                <div class="user-profile-actions">
+                    <button class="btn-link" id="btnAdminUser">Administrar</button>
+                    <a href="login.html" class="btn-link text-danger" style="display: inline-block; padding: 0;">Cerrar sesión</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
